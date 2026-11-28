@@ -1,0 +1,30 @@
+[
+  "begin",
+  ["relation", "artifact", ["path", "hash"], { "key": ["path"] }],
+  ["relation", "observation", ["id", "agent", "finding", "path", "observed_hash"], { "key": ["id"] }],
+  ["relation", "stale_observation", ["id", "agent", "finding"]],
+  ["relation", "fresh_observation", ["id", "agent", "finding"]],
+  [
+    "rule",
+    ["stale_observation", "?id", "?ag", "?f"],
+    ["observation", "?id", "?ag", "?f", "?path", "?old"],
+    ["artifact", "?path", "?cur"],
+    ["not", ["value/equals?", "?old", "?cur"]]
+  ],
+  [
+    "rule",
+    ["fresh_observation", "?id", "?ag", "?f"],
+    ["observation", "?id", "?ag", "?f", "?path", "?old"],
+    ["artifact", "?path", "?old"]
+  ],
+  ["define", "h_checkout_v1", ["string/sha256", "export const timeoutMs = 1000;"]],
+  ["define", "h_openapi_v1", ["string/sha256", "price_cents: { type: integer }"]],
+  [
+    "fact",
+    ["artifact", "services/checkout.ts", "h_checkout_v1"],
+    ["artifact", "openapi/orders.yaml", "h_openapi_v1"],
+    ["observation", "obs_1", "agent_b", "pool_exhausted_at_1000ms", "services/checkout.ts", "h_checkout_v1"],
+    ["observation", "obs_2", "agent_b", "retry_storm_observed", "services/checkout.ts", "h_checkout_v1"],
+    ["observation", "obs_3", "agent_c", "sdk_matches_price_cents", "openapi/orders.yaml", "h_openapi_v1"]
+  ]
+]

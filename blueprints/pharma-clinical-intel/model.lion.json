@@ -1,0 +1,36 @@
+[
+  "begin",
+  ["relation", "trial", ["id", "compound", "phase", "status"], { "key": ["id"] }],
+  ["relation", "source", ["id", "publisher"], { "key": ["id"] }],
+  ["relation", "relays", ["secondary", "primary"]],
+  ["relation", "retracted_source", ["source_id"]],
+  ["relation", "finding", ["id", "trial_id", "source_id", "metric", "pct"], { "key": ["id"] }],
+  ["relation", "origin_source", ["source", "origin"]],
+  ["relation", "active_finding", ["trial_id", "metric", "pct", "publisher"]],
+  ["rule", ["origin_source", "?s", "?s"], ["source", "?s", "?_"], ["not", ["relays", "?s", "?_"]]],
+  ["rule", ["origin_source", "?s", "?o"], ["relays", "?s", "?p"], ["origin_source", "?p", "?o"]],
+  [
+    "rule",
+    ["active_finding", "?t", "?m", "?pct", "?pub"],
+    ["finding", "?_", "?t", "?s", "?m", "?pct"],
+    ["origin_source", "?s", "?orig"],
+    ["not", ["retracted_source", "?orig"]],
+    ["source", "?orig", "?pub"]
+  ],
+  [
+    "fact",
+    ["trial", "NCT-901", "Vexilumab", "Phase II", "withdrawn"],
+    ["trial", "NCT-942", "Vexilumab", "Phase III", "active"],
+    ["source", "src_p2", "Preprint Server"],
+    ["source", "src_p3", "NEJM"],
+    ["source", "src_press_1", "BioWire"],
+    ["source", "src_press_2", "MedDaily"],
+    ["retracted_source", "src_p2"],
+    ["relays", "src_press_1", "src_p3"],
+    ["relays", "src_press_2", "src_p3"],
+    ["finding", "f_p2", "NCT-901", "src_p2", "adverse_event_pct", 5],
+    ["finding", "f_p3", "NCT-942", "src_p3", "adverse_event_pct", 12],
+    ["finding", "f_pr1", "NCT-942", "src_press_1", "adverse_event_pct", 12],
+    ["finding", "f_pr2", "NCT-942", "src_press_2", "adverse_event_pct", 12]
+  ]
+]

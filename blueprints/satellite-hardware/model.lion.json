@@ -1,0 +1,31 @@
+[
+  "begin",
+  ["relation", "subsystem", ["id", "nominal_tenths_kg", "tol_tenths_kg"], { "key": ["id"] }],
+  ["relation", "spec", ["id", "hash"], { "key": ["id"] }],
+  ["relation", "test_run", ["id", "spec_id", "tested_hash", "outcome"], { "key": ["id"] }],
+  ["relation", "stale_test", ["id"]],
+  ["relation", "fresh_test", ["id"]],
+  [
+    "rule",
+    ["stale_test", "?tid"],
+    ["test_run", "?tid", "?sid", "?old", "pass"],
+    ["spec", "?sid", "?cur"],
+    ["not", ["value/equals?", "?old", "?cur"]]
+  ],
+  [
+    "rule",
+    ["fresh_test", "?tid"],
+    ["test_run", "?tid", "?sid", "?old", "pass"],
+    ["spec", "?sid", "?old"]
+  ],
+  ["define", "spec_v1", ["string/sha256", "thermal_v1: max_70C"]],
+  ["define", "spec_v2", ["string/sha256", "thermal_v2: max_65C"]],
+  [
+    "fact",
+    ["subsystem", "bus", 600, 20],
+    ["subsystem", "payload", 500, 20],
+    ["subsystem", "battery", 390, 20],
+    ["spec", "thermal_spec", "spec_v2"],
+    ["test_run", "thermal_vib_01", "thermal_spec", "spec_v1", "pass"]
+  ]
+]

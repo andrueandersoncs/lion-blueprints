@@ -1,0 +1,35 @@
+[
+  "begin",
+  ["relation", "source", ["id", "publisher", "kind"], { "key": ["id"] }],
+  ["relation", "supersedes", ["newer", "older"]],
+  ["relation", "relays", ["secondary", "primary"]],
+  ["relation", "claim", ["id", "source_id", "metric", "value"], { "key": ["id"] }],
+  ["relation", "retired_source", ["id"]],
+  ["relation", "origin_source", ["source", "origin"]],
+  ["relation", "active_independent_publisher", ["metric", "value", "publisher"]],
+  ["rule", ["retired_source", "?old"], ["supersedes", "?_", "?old"]],
+  ["rule", ["origin_source", "?s", "?s"], ["source", "?s", "?_", "?_"], ["not", ["relays", "?s", "?_"]]],
+  ["rule", ["origin_source", "?s", "?o"], ["relays", "?s", "?p"], ["origin_source", "?p", "?o"]],
+  [
+    "rule",
+    ["active_independent_publisher", "?m", "?v", "?pub"],
+    ["claim", "?_", "?s", "?m", "?v"],
+    ["origin_source", "?s", "?orig"],
+    ["not", ["retired_source", "?orig"]],
+    ["source", "?orig", "?pub", "?_"]
+  ],
+  [
+    "fact",
+    ["source", "jan_prelim", "Tarnwell IR", "press_release"],
+    ["source", "feb_10k", "SEC EDGAR", "10-K"],
+    ["source", "blog_a", "FinBlog A", "blog"],
+    ["source", "blog_b", "FinBlog B", "blog"],
+    ["supersedes", "feb_10k", "jan_prelim"],
+    ["relays", "blog_a", "feb_10k"],
+    ["relays", "blog_b", "feb_10k"],
+    ["claim", "c_prelim", "jan_prelim", "gaap_revenue_m", 235],
+    ["claim", "c_10k", "feb_10k", "gaap_revenue_m", 240],
+    ["claim", "c_blog_a", "blog_a", "gaap_revenue_m", 240],
+    ["claim", "c_blog_b", "blog_b", "gaap_revenue_m", 240]
+  ]
+]

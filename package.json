@@ -1,0 +1,26 @@
+{
+  "name": "lion-blueprints",
+  "version": "0.1.0",
+  "description": "Six ready-to-run, MIT-licensed agent blueprints powered by @lionlang/core 0.19 — with formal proofs, unlimited-depth Datalog, SHA-256 memory sync, and Ed25519 receipts.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "demo:all": "bun run src/run-all.ts",
+    "demo:hardware": "bun run blueprints/satellite-hardware/demo.ts",
+    "demo:work-queue": "bun run blueprints/deep-work-queue/demo.ts",
+    "demo:deal-os": "bun run blueprints/venture-deal-os/demo.ts",
+    "demo:pharma": "bun run blueprints/pharma-clinical-intel/demo.ts",
+    "demo:policy-firewall": "bun run blueprints/policy-firewall/demo.ts",
+    "demo:incident-swarm": "bun run blueprints/incident-swarm-memory/demo.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@lionlang/core": "^0.19.0",
+    "effect": "4.1.2"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^6.0.2"
+  }
+}

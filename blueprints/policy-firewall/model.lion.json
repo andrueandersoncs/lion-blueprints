@@ -1,0 +1,81 @@
+[
+  "begin",
+  ["relation", "customer", ["id", "tier", "kyc_verified", "balance"], { "key": ["id"] }],
+  ["relation", "tier_limit", ["tier", "max_auto_refund"], { "key": ["tier"] }],
+  ["relation", "proposed_refund", ["req_id", "cust_id", "amount"], { "key": ["req_id"] }],
+  ["relation", "approved_by_human", ["req_id"]],
+  ["relation", "refund_denied_reason", ["req_id", "reason"]],
+  ["relation", "refund_allowed", ["req_id"]],
+  ["relation", "env_state", ["env", "freeze_active"], { "key": ["env"] }],
+  ["relation", "proposed_deploy", ["req_id", "env", "destructive", "has_cab"], { "key": ["req_id"] }],
+  ["relation", "deploy_denied_reason", ["req_id", "reason"]],
+  ["relation", "deploy_allowed", ["req_id"]],
+  [
+    "fact",
+    ["tier_limit", "pro", 500],
+    ["customer", "cust_alice", "pro", true, 1200],
+    ["env_state", "prod", true]
+  ],
+  [
+    "define",
+    "apply_refund",
+    [
+      "lambda",
+      ["balance", "amount"],
+      [
+        "cond",
+        [["number/lessThanOrEqualTo", "amount", "balance"], ["number/subtract", "balance", "amount"]],
+        ["else", "balance"]
+      ]
+    ],
+    { "persist": true }
+  ],
+  [
+    "define",
+    "buggy_refund",
+    ["lambda", ["balance", "amount"], ["number/subtract", "balance", "amount"]],
+    { "persist": true }
+  ],
+  [
+    "rule",
+    ["refund_denied_reason", "?req", "exceeds_balance"],
+    ["proposed_refund", "?req", "?c", "?amt"],
+    ["customer", "?c", "?_", "?_", "?bal"],
+    ["number/greaterThan", "?amt", "?bal"]
+  ],
+  [
+    "rule",
+    ["refund_denied_reason", "?req", "needs_human_approval"],
+    ["proposed_refund", "?req", "?c", "?amt"],
+    ["customer", "?c", "?tier", true, "?_"],
+    ["tier_limit", "?tier", "?cap"],
+    ["number/greaterThan", "?amt", "?cap"],
+    ["not", ["approved_by_human", "?req"]]
+  ],
+  [
+    "rule",
+    ["refund_allowed", "?req"],
+    ["proposed_refund", "?req", "?c", "?amt"],
+    ["customer", "?c", "?_", true, "?bal"],
+    ["number/greaterThan", "?amt", 0],
+    ["number/lessThanOrEqualTo", "?amt", "?bal"],
+    ["not", ["refund_denied_reason", "?req", "?_"]]
+  ],
+  [
+    "rule",
+    ["deploy_denied_reason", "?req", "prod_freeze_active"],
+    ["proposed_deploy", "?req", "?env", "?_", false],
+    ["env_state", "?env", true]
+  ],
+  [
+    "rule",
+    ["deploy_denied_reason", "?req", "destructive_migration_needs_cab"],
+    ["proposed_deploy", "?req", "prod", true, false]
+  ],
+  [
+    "rule",
+    ["deploy_allowed", "?req"],
+    ["proposed_deploy", "?req", "?_", "?_", "?_"],
+    ["not", ["deploy_denied_reason", "?req", "?_"]]
+  ]
+]
