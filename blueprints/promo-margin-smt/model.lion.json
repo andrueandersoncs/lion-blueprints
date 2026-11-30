@@ -1,0 +1,15 @@
+[
+  "begin",
+  [
+    "relation",
+    "plan_cohort",
+    ["id", "segment", "list_price", "uses_promo"],
+    { "certified": true, "description": "Active SaaS pricing cohorts", "key": ["id"] }
+  ],
+  [
+    "fact",
+    ["plan_cohort", "starter", "Starter Self-Serve", 100, true],
+    ["plan_cohort", "growth", "Growth Team", 250, true],
+    ["plan_cohort", "business", "Business Annual", 600, true]
+  ]
+]

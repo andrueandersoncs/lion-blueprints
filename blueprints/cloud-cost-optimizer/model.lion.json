@@ -1,0 +1,15 @@
+[
+  "begin",
+  [
+    "relation",
+    "instance_tier",
+    ["id", "monthly_usd", "rps", "ram_gb"],
+    { "certified": true, "description": "Cloud compute instance SKUs", "key": ["id"] }
+  ],
+  [
+    "fact",
+    ["instance_tier", "small", 420, 120, 8],
+    ["instance_tier", "medium", 980, 320, 24],
+    ["instance_tier", "large", 2100, 750, 64]
+  ]
+]

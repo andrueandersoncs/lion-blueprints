@@ -1,0 +1,33 @@
+[
+  "begin",
+  [
+    "relation",
+    "pipeline",
+    ["id", "name", "data_class", "region", "has_baa", "human_review"],
+    { "certified": true, "description": "Data & AI pipelines under GDPR, HIPAA, and EU AI Act", "key": ["id"] }
+  ],
+  ["relation", "violation", ["pipe_id", "law", "fine_m"]],
+  [
+    "rule",
+    ["violation", "?id", "GDPR Art. 44", 2],
+    ["pipeline", "?id", "?_n", "eu_pii", "?reg", "?_b", "?_h"],
+    ["not", ["=", "?reg", "eu-central"]]
+  ],
+  [
+    "rule",
+    ["violation", "?id", "HIPAA 164.502", 1],
+    ["pipeline", "?id", "?_n", "phi_health", "?_r", false, "?_h"]
+  ],
+  [
+    "rule",
+    ["violation", "?id", "EU AI Act Art. 14", 1],
+    ["pipeline", "?id", "?_n", "?dc", "?_r", "?_b", false],
+    ["or", ["=", "?dc", "high_risk_ai"], ["=", "?dc", "phi_health"]]
+  ],
+  [
+    "fact",
+    ["pipeline", "eu_crm", "EU Customer Sync", "eu_pii", "us-east", true, true],
+    ["pipeline", "med_triage", "Clinical Triage LLM", "phi_health", "us-east", false, false],
+    ["pipeline", "credit_ai", "Auto Credit Scorer", "high_risk_ai", "eu-central", true, false]
+  ]
+]

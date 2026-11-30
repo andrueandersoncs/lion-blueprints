@@ -1,0 +1,14 @@
+[
+  "begin",
+  [
+    "relation",
+    "ledger_account",
+    ["id", "currency", "initial_balance"],
+    { "certified": true, "description": "Double-entry treasury accounts", "key": ["id"] }
+  ],
+  [
+    "fact",
+    ["ledger_account", "checking", "USD", 1000],
+    ["ledger_account", "escrow", "USD", 0]
+  ]
+]
